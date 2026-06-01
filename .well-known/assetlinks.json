@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.onthevinemedia.keepscorepickleball",
+      "sha256_cert_fingerprints": [
+        "FA:F6:C3:F7:85:31:31:41:50:7B:4C:61:5C:71:CC:E0:A3:F6:84:22:91:78:5F:E9:9A:B2:7E:EC:B0:13:7B:D2"
+      ]
+    }
+  }
+]
