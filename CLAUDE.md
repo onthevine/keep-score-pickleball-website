@@ -13,7 +13,12 @@ smart links.
 
 ## Layout
 
-- `index.html`, `privacy.html`, `ratings.html`: static marketing pages.
+- `index.html`, `privacy.html`, `ratings.html`, `stickers.html`: static
+  marketing pages. `stickers.html` (served at `/stickers`) embeds a Tally form
+  (`https://tally.so/r/5BgXzd`) for requesting court stickers and shows an
+  example sticker image (`keep-score-sticker-JJ-Byrne.jpg`). The Tally embed
+  script is loaded from `https://tally.so/widgets/embed.js` with a direct-src
+  fallback. "Stickers" is linked in the nav, drawer, and footer of every page.
 - `functions/`: Cloudflare Pages Functions (file path maps to URL path).
   - `functions/app.js` serves `/app`: generic smart app link (no code). See below.
   - `functions/court/[code].js` serves `/court/:code`: per-court smart link. Same

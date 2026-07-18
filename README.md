@@ -3,6 +3,14 @@
 Marketing and deep-link website for the **Keep Score: Pickleball** mobile app,
 deployed on Cloudflare Pages.
 
+## Pages
+
+- `/` - home / marketing page.
+- `/ratings` - how the Glicko-2 skill ratings work.
+- `/stickers` - request free court stickers with custom QR codes, via an
+  embedded Tally form. Shows an example sticker.
+- `/privacy` - privacy policy.
+
 ## Smart app links
 
 Share one URL and it does the right thing on every device:
