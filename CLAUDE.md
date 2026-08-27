@@ -19,12 +19,28 @@ smart links.
   example sticker image (`keep-score-sticker-JJ-Byrne.jpg`). The Tally embed
   script is loaded from `https://tally.so/widgets/embed.js` with a direct-src
   fallback. "Stickers" is linked in the nav, drawer, and footer of every page.
-- `functions/`: Cloudflare Pages Functions (file path maps to URL path).
-  - `functions/app.js` serves `/app`: generic smart app link (no code). See below.
-  - `functions/court/[code].js` serves `/court/:code`: per-court smart link. Same
-    redirect logic, plus it shows the court code on the desktop landing page.
+- `lib/store-page.js`: the ONE store-fallback page every smart link renders.
+  Exports `storePage({ badge, sub })` and `pageResponse(opts)`. Kept outside
+  `functions/` on purpose: anything inside that directory becomes a route.
+  Edit the markup here, never in a Function.
+- `functions/`: Cloudflare Pages Functions (file path maps to URL path). Each
+  is a few lines: pull the code out of the URL, call `pageResponse` with a
+  badge and a one-line subtitle.
+  - `functions/app.js` serves `/app`: generic smart app link (no code).
+  - `functions/court/[code].js` serves `/court/:code`: per-court smart link
+    (printed on stickers). Badge `COURT <code>`.
+  - `functions/join-game.js` serves `/join-game?code=ABCD`: join a live game.
+    The code rides in the query string because that is the app's own route
+    shape (`app/join-game.tsx`), so expo-router resolves the Universal Link
+    with no extra registration. Badge `GAME <code>`.
+  - `functions/claim/[code].js` serves `/claim/:code`: connect players to a
+    recorded game. The likeliest of the four to be scanned by someone WITHOUT
+    the app, since a claim code exists because the host recorded that player
+    as a placeholder.
 - `.well-known/apple-app-site-association`: iOS Universal Links. Lists the URL
-  paths the app is allowed to open (`/app`, `/app/*`, `/court/*`).
+  paths the app is allowed to open (`/app`, `/app/*`, `/join-game`,
+  `/join-game*`, `/court/*`, `/claim/*`). iOS reads this at INSTALL time, so
+  a path added here only deep-links on builds installed after it was live.
 - `.well-known/assetlinks.json`: Android App Links domain verification
   (delegates all URLs on the domain to the app via SHA-256 cert fingerprint).
 - `_headers`: forces `Content-Type: application/json` on the two `.well-known`
@@ -55,6 +71,23 @@ registers the `/app` path (the AASA file already lists it on the web side).
 
 Already claimed by the app (`/court/*`), so app-open works today. Shows the
 court code on the desktop landing page.
+
+### `/join-game` and `/claim/:code`: the app's own QR codes
+
+The app builds every QR it shows through its `lib/links.ts`, behind a
+`USE_UNIVERSAL_LINKS` switch that is now ON, so these two routes are live
+traffic rather than placeholders.
+
+**This site must deploy BEFORE the app build that uses them ships.** iOS
+fetches `apple-app-site-association` at app install/update time, not at scan
+time, so a build installed while the file still lacked `/join-game` and
+`/claim/*` registers neither and has to be reinstalled. Verify after deploy:
+
+```
+curl -sI https://keepscore-pickleball.pages.dev/.well-known/apple-app-site-association
+# expect: content-type: application/json   (not text/plain)
+curl -s  https://keepscore-pickleball.pages.dev/join-game?code=ABCD | grep code-badge
+```
 
 ## Conventions
 

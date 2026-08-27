@@ -4,7 +4,14 @@
     "details": [
       {
         "appID": "2A76QQ868A.com.onthevinemedia.keepscorepickleball",
-        "paths": ["/app", "/app/*", "/court/*"]
+        "paths": [
+          "/app",
+          "/app/*",
+          "/join-game",
+          "/join-game*",
+          "/court/*",
+          "/claim/*"
+        ]
       }
     ]
   }

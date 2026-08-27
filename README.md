@@ -19,6 +19,8 @@ Share one URL and it does the right thing on every device:
 | --- | --- |
 | `/app` | Generic link. Opens the app if installed, otherwise sends the visitor to the App Store (iOS) or Google Play (Android). Desktop shows a landing page with both store badges. |
 | `/court/:code` | Same behavior, tied to a specific court code (shown on the desktop landing page). |
+| `/join-game?code=ABCD` | Same behavior for a live game's join QR. |
+| `/claim/:code` | Same behavior for a recorded game's Connect Players QR. |
 
 ### How it works
 
@@ -26,9 +28,14 @@ Share one URL and it does the right thing on every device:
    the app directly. The claimed paths are declared in
    `.well-known/apple-app-site-association` (iOS) and
    `.well-known/assetlinks.json` (Android).
-2. **App not installed:** a Cloudflare Pages Function
-   (`functions/app.js`, `functions/court/[code].js`) serves a page that detects
-   the platform and redirects to the correct store.
+2. **App not installed:** a Cloudflare Pages Function (one per link under
+   `functions/`, all rendering the shared `lib/store-page.js`) serves a page
+   that detects the platform and redirects to the correct store.
+
+The app emits HTTPS join and claim QRs (`USE_UNIVERSAL_LINKS` is on in its
+`lib/links.ts`), so all four routes carry real traffic. Deploy this site
+before shipping an app build that depends on a newly added path: iOS reads
+`apple-app-site-association` at install time, not at scan time.
 
 ### Enabling app-open for `/app`
 
